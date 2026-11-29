@@ -1,0 +1,33 @@
+level 1:
+
+SELECT 
+  i.sku, 
+  w.name, 
+  SUM(i.qty_change) AS net_stock
+FROM inventory_events i
+JOIN warehouse_items w ON i.sku = w.sku
+GROUP BY i.sku, w.name
+HAVING SUM(i.qty_change) < 0;
+
+level 2:
+
+SELECT 
+  event_id, 
+  event_time, 
+  event_type, 
+  qty_change,
+  SUM(qty_change) OVER (ORDER BY event_time, event_id) AS running_balance
+FROM inventory_events
+WHERE sku = 'SKU-NV-90'
+ORDER BY event_time, event_id;
+
+level 3:
+
+SELECT 
+  w.category,
+  SUM(CASE WHEN i.event_type = 'RECEIVED' THEN i.qty_change ELSE 0 END) AS total_received,
+  SUM(CASE WHEN i.event_type = 'DISPATCHED' THEN ABS(i.qty_change) ELSE 0 END) AS total_dispatched
+FROM warehouse_items w
+JOIN inventory_events i ON w.sku = i.sku
+GROUP BY w.category
+ORDER BY w.category;

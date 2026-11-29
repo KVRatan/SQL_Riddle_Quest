@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  username  String    @unique
+  password  String
+  fullName  String?
+  email     String?
+  bio       String?
+  avatarUrl String?
+  role      Role      @default(PLAYER)
+  xp        Int       @default(0)
+  riddles   Riddle[]  @relation("CreatorRiddles")
+  attempts  Attempt[]
+  ratings   Rating[]
+  createdAt DateTime  @default(now())
+}
+
+model Riddle {
+  id               Int           @id @default(autoincrement())
+  title            String
+  difficulty       String        // Beginner, Intermediate, Advanced
+  story            String
+  setupScript      String        // DDL/DML for SQLite (default for riddle)
+  groundTruthQuery String        // Default answer query for level 1 / fallback
+  creatorId        Int
+  creator          User          @relation("CreatorRiddles", fields: [creatorId], references: [id])
+  levels           RiddleLevel[]
+  attempts         Attempt[]
+  ratings          Rating[]
+  createdAt        DateTime      @default(now())
+}
+
+model RiddleLevel {
+  id               Int       @id @default(autoincrement())
+  levelNumber      Int       // 1, 2, 3...
+  title            String
+  instructions     String
+  setupScript      String?   // Optional custom SQLite setup, fallback to riddle.setupScript
+  groundTruthQuery String    // Answer query for this level
+  points           Int       @default(100)
+  riddleId         Int
+  riddle           Riddle    @relation(fields: [riddleId], references: [id], onDelete: Cascade)
+  attempts         Attempt[]
+  createdAt        DateTime  @default(now())
+
+  @@unique([riddleId, levelNumber])
+}
+
+model Attempt {
+  id              Int          @id @default(autoincrement())
+  userId          Int
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  riddleId        Int
+  riddle          Riddle       @relation(fields: [riddleId], references: [id], onDelete: Cascade)
+  levelId         Int?
+  level           RiddleLevel? @relation(fields: [levelId], references: [id], onDelete: SetNull)
+  userQuery       String
+  isSuccess       Boolean
+  executionTimeMs Int?
+  pointsAwarded   Int?
+  createdAt       DateTime     @default(now())
+}
+
+model Rating {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  riddleId  Int
+  riddle    Riddle   @relation(fields: [riddleId], references: [id], onDelete: Cascade)
+  value     Int      // 1 to 5
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, riddleId])
+}
+
+enum Role {
+  PLAYER
+  CREATOR
+  ADMIN
+}
