@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import Editor from '@monaco-editor/react';
+import { API_URL } from '../config/api';
 import { 
   Play, Terminal, Database, BookOpen, AlertCircle, CheckCircle2, 
   ChevronLeft, Star, Layers, Zap, ArrowRight, Trophy, Sparkles 
@@ -31,10 +32,10 @@ export default function Arena() {
       try {
         const token = localStorage.getItem('token');
         const [riddleRes, userRes] = await Promise.all([
-          axios.get(`http://localhost:3000/api/riddles/${id}`, {
+          axios.get(`${API_URL}/api/riddles/${id}`, {
             headers: { Authorization: `Bearer ${token}` }
           }),
-          axios.get('http://localhost:3000/api/users/me', {
+          axios.get(`${API_URL}/api/users/me`, {
             headers: { Authorization: `Bearer ${token}` }
           })
         ]);
@@ -82,7 +83,7 @@ export default function Arena() {
     setEvalData(null);
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.post('http://localhost:3000/api/evaluate', 
+      const res = await axios.post(`${API_URL}/api/evaluate`, 
         { 
           riddle_id: id, 
           level_id: currentLevel.id,
@@ -111,7 +112,7 @@ export default function Arena() {
     setRatingLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.post(`http://localhost:3000/api/riddles/${id}/rate`, 
+      const res = await axios.post(`${API_URL}/api/riddles/${id}/rate`, 
         { rating: stars },
         { headers: { Authorization: `Bearer ${token}` } }
       );

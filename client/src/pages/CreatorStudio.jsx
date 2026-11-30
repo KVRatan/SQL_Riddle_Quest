@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Editor from '@monaco-editor/react';
+import { API_URL } from '../config/api';
 import { 
   Code, BookOpen, Database, Sparkles, Send, Trophy, Plus, Trash2, 
   Layers, Star, HelpCircle, CheckCircle2 
@@ -73,7 +74,7 @@ INSERT INTO users (id, name, role) VALUES (2, 'Bob', 'Member');
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
-      await axios.post('http://localhost:3000/api/riddles', 
+      await axios.post(`${API_URL}/api/riddles`, 
         { 
           title, 
           difficulty, 

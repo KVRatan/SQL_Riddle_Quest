@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import { User, Lock, Mail, FileText, Image as ImageIcon, Sparkles, ArrowRight } from 'lucide-react';
+import { API_URL } from '../config/api';
 
 const AVATAR_PRESETS = [
   'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
@@ -29,7 +30,7 @@ export default function Register() {
     setError('');
     setLoading(true);
     try {
-      const res = await axios.post('http://localhost:3000/api/auth/register', {
+      const res = await axios.post(`${API_URL}/api/auth/register`, {
         username,
         password,
         fullName,

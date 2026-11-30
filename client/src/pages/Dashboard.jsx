@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { API_URL } from '../config/api';
 import { 
   Play, CheckCircle2, Star, Shield, ShieldAlert, Sparkles, Swords, 
   Layers, User as UserIcon, Award 
@@ -18,12 +19,12 @@ export default function Dashboard() {
 
     const fetchData = async () => {
       try {
-        const userRes = await axios.get('http://localhost:3000/api/users/me', {
+        const userRes = await axios.get(`${API_URL}/api/users/me`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setUser(userRes.data);
 
-        const riddlesRes = await axios.get('http://localhost:3000/api/riddles', {
+        const riddlesRes = await axios.get(`${API_URL}/api/riddles`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setRiddles(riddlesRes.data);

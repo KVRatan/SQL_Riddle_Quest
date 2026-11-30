@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import { API_URL } from '../config/api';
 import { 
   User, Star, CheckCircle2, XCircle, Clock, Shield, Award, Edit3, 
   Mail, Calendar, Layers, Zap, X, Save, Sparkles, Image as ImageIcon 
@@ -25,7 +26,7 @@ export default function Profile() {
   const fetchUser = async () => {
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.get('http://localhost:3000/api/users/me', {
+      const res = await axios.get(`${API_URL}/api/users/me`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setUser(res.data);
@@ -52,7 +53,7 @@ export default function Profile() {
     setMessage('');
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.put('http://localhost:3000/api/users/me', editForm, {
+      const res = await axios.put(`${API_URL}/api/users/me`, editForm, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setUser(prev => ({ ...prev, ...res.data }));

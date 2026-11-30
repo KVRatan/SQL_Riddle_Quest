@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Trophy, Medal, Star, User, Layers, Search, Sparkles } from 'lucide-react';
+import { API_URL } from '../config/api';
 
 export default function Leaderboard() {
   const [users, setUsers] = useState([]);
@@ -8,7 +9,7 @@ export default function Leaderboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios.get('http://localhost:3000/api/users/leaderboard')
+    axios.get(`${API_URL}/api/users/leaderboard`)
       .then(res => setUsers(res.data))
       .catch(console.error)
       .finally(() => setLoading(false));
